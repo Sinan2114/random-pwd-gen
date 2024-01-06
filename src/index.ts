@@ -1,106 +1,93 @@
-interface PasswordGeneratorOptions {
+export interface PasswordGeneratorOptions {
   length?: number;
   useNumbers?: boolean;
   useSymbols?: boolean | string;
-  useLowercase?: boolean;
   useUppercase?: boolean;
-  excludeSimilarChars?: boolean;
+  useLowercase?: boolean;
   excludeChars?: string;
+  excludeSimilarChars?: boolean;
   requireOneCharFromEachPool?: boolean;
 }
-
-class PasswordGenerator {
-  private readonly options: PasswordGeneratorOptions;
-
-  constructor(options: PasswordGeneratorOptions = {}) {
-    this.options = {
-      length: options.length ?? 12,
-      useNumbers: options.useNumbers ?? false,
-      useSymbols: options.useSymbols ?? false,
-      useLowercase: options.useLowercase ?? false,
-      useUppercase: options.useUppercase ?? false,
-      excludeSimilarChars: options.excludeSimilarChars ?? false,
-      excludeChars: options.excludeChars ?? "",
-      requireOneCharFromEachPool: options.requireOneCharFromEachPool ?? false,
-    };
+const alphabets = [
+  "abcdefghijklmnopqrstuvwxyz",
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+  "0123456789",
+  "!@#$%^&*()_+-=[]{}|;:,.<>?",
+];
+const similar = "ilLI|\x6010Oo";
+function integer(value: number, max = 4096, min = 1) {
+  if (!Number.isSafeInteger(value) || value < min || value > max)
+    throw new RangeError("Expected integer between " + min + " and " + max);
+  return value;
+}
+function sampler() {
+  const buffer = new Uint32Array(64);
+  let i = buffer.length;
+  return (n: number) => {
+    const limit = 2 ** 32 - (2 ** 32 % n);
+    let x: number;
+    do {
+      if (i === buffer.length) {
+        globalThis.crypto.getRandomValues(buffer);
+        i = 0;
+      }
+      x = buffer[i++];
+    } while (x >= limit);
+    return x % n;
+  };
+}
+function draw(length: number, pools: string[], min: number[], repeat = 4096) {
+  integer(length);
+  if (!pools.join(""))
+    throw new Error("At least one character pool must be enabled");
+  if (
+    min.some((v, i) => v && !pools[i]) ||
+    min.reduce((a, b) => a + b) > length
+  )
+    throw new RangeError("Impossible category requirements");
+  const pick = sampler();
+  for (let attempt = 0; attempt < 128; attempt++) {
+    const chars = pools.flatMap((p, i) =>
+      Array.from({ length: min[i] }, () => p[pick(p.length)]),
+    );
+    const all = pools.join("");
+    while (chars.length < length) chars.push(all[pick(all.length)]);
+    for (let i = length - 1; i > 0; i--) {
+      const j = pick(i + 1);
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    let run = 1;
+    if (
+      chars.every((c, i) => (run = c === chars[i - 1] ? run + 1 : 1) <= repeat)
+    )
+      return chars.join("");
   }
-
-  generate(): string {
-    const chars = this.buildCharacterPool();
-    let password = "";
-
-    if (this.options.requireOneCharFromEachPool) {
-      password += this.getRandomCharFromPool(chars.numbers);
-      password += this.getRandomCharFromPool(chars.symbols);
-      password += this.getRandomCharFromPool(chars.lowercase);
-      password += this.getRandomCharFromPool(chars.uppercase);
-    }
-
-    for (let i = password.length; i < (this.options?.length ?? 0); i++) {
-      const char = chars.all[Math.floor(Math.random() * chars.all.length)];
-      password += char;
-    }
-
-    return password;
-  }
-
-  private buildCharacterPool(): {
-    all: string[];
-    numbers: string[];
-    symbols: string[];
-    lowercase: string[];
-    uppercase: string[];
-  } {
-    let allChars = "";
-    let numbers = "0123456789";
-    let symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
-    let lowercase = "abcdefghijklmnopqrstuvwxyz";
-    let uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-    if (!this.options.requireOneCharFromEachPool) {
-      if (!this.options.useNumbers) {
-        numbers = "";
-      }
-      if (!this.options.useSymbols) {
-        symbols = "";
-      }
-      if (!this.options.useLowercase) {
-        lowercase = "";
-      }
-      if (!this.options.useUppercase) {
-        uppercase = "";
-      }
-    }
-
-    allChars = numbers + symbols + lowercase + uppercase;
-
-    if (!allChars) {
-      throw new Error("At least one character pool must be enabled");
-    }
-
-    if (this.options.excludeChars) {
-      allChars = allChars
-        .split("")
-        .filter((char) => !(this.options.excludeChars?.includes(char) ?? false))
-        .join("");
-    }
-
-    if (this.options.excludeSimilarChars) {
-      allChars = allChars.replace(/[ilLI|`]/g, "");
-    }
-
-    return {
-      all: allChars.split(""),
-      numbers: numbers.split(""),
-      symbols: symbols.split(""),
-      lowercase: lowercase.split(""),
-      uppercase: uppercase.split(""),
-    };
-  }
-
-  private getRandomCharFromPool(pool: string[]): string {
-    return pool[Math.floor(Math.random() * pool.length)];
+  throw new RangeError("Unable to satisfy repeat limit within retry budget");
+}
+function clean(p: string, exclude: string) {
+  return [...new Set(p)].filter((c) => !exclude.includes(c)).join("");
+}
+function symbols(s: boolean | string) {
+  if (typeof s === "boolean") return s ? alphabets[3] : "";
+  if (typeof s !== "string" || !/^[!-/:-@[-`{-~]+$/.test(s))
+    throw new Error("Expected ASCII punctuation");
+  return s;
+}
+export default class PasswordGenerator {
+  constructor(private readonly options: PasswordGeneratorOptions = {}) {}
+  generate() {
+    const o = this.options;
+    const flags = [o.useLowercase, o.useUppercase, o.useNumbers, o.useSymbols];
+    const defaults = flags.every((x) => x === undefined);
+    const exclude =
+      (o.excludeChars ?? "") + (o.excludeSimilarChars ? similar : "");
+    const raw = flags.map((v, i) =>
+      i === 3 ? symbols(v ?? defaults) : (v ?? defaults) ? alphabets[i] : "",
+    );
+    return draw(
+      o.length ?? 12,
+      raw.map((p) => clean(p, exclude)),
+      raw.map((p) => Number(!!p && !!o.requireOneCharFromEachPool)),
+    );
   }
 }
-
-export default PasswordGenerator;
