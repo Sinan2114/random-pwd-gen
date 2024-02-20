@@ -1,0 +1,6 @@
+# Changelog
+
+Dates in local Git history after 1.1.2 are simulated for this retrospective development series. Tags are local milestones, not npm publication dates.
+
+## 1.2.0
+Repair distribution, Web Crypto sampling, strict categories and exclusions. Requires Node 22+ or modern Web Crypto.
