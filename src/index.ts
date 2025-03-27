@@ -91,3 +91,126 @@ export default class PasswordGenerator {
     );
   }
 }
+const keys = ["lowercase", "uppercase", "numbers", "symbols"] as const;
+type Category = (typeof keys)[number];
+export type PasswordPolicy = {
+  preset?: "strong" | "readable" | "alphanumeric" | "url-safe";
+  length?: number;
+  minLength?: number;
+  minNumbers?: number;
+  minSymbols?: number;
+  lowercase?: boolean;
+  uppercase?: boolean;
+  numbers?: boolean;
+  symbols?: boolean | string;
+  exclude?: string | string[];
+  excludeSimilar?: boolean;
+  rules?: Partial<Record<Category, { min?: number }>> & {
+    symbols?: { min?: number; allowed?: string };
+  };
+  maxConsecutiveRepeats?: number;
+};
+function compile(o: PasswordPolicy) {
+  const preset = o.preset ?? "strong";
+  if (!["strong", "readable", "alphanumeric", "url-safe"].includes(preset))
+    throw new Error("Unknown preset");
+  const minLength = integer(o.minLength ?? 1);
+  const length = integer(o.length ?? Math.max(20, minLength));
+  const repeat = integer(o.maxConsecutiveRepeats ?? 4096);
+  const exclude =
+    (Array.isArray(o.exclude) ? o.exclude.join("") : (o.exclude ?? "")) +
+    ((o.excludeSimilar ?? preset === "readable") ? similar : "");
+  const pools = keys.map((k, i) => {
+    const v = o[k];
+    if (k !== "symbols" && v !== undefined && typeof v !== "boolean")
+      throw new Error("Expected boolean for " + k);
+    const p =
+      k === "symbols"
+        ? symbols(
+            v === false
+              ? false
+              : (o.rules?.symbols?.allowed ??
+                  v ??
+                  (preset === "url-safe" ? "-_" : preset !== "alphanumeric")),
+          )
+        : v === false
+          ? ""
+          : alphabets[i];
+    return clean(p, exclude);
+  });
+  const min = keys.map((k, i) =>
+    integer(
+      o.rules?.[k]?.min ??
+        (i === 2 ? o.minNumbers : i === 3 ? o.minSymbols : 0) ??
+        0,
+      4096,
+      0,
+    ),
+  );
+  const total = min.reduce((a, b) => a + b);
+  const all = pools.join("");
+  if (
+    !all ||
+    min.some((n, i) => n && !pools[i]) ||
+    (o.length !== undefined && length < minLength)
+  )
+    throw new RangeError("Impossible policy");
+  const size = o.length === undefined ? Math.max(length, total) : length;
+  if (
+    size > 4096 ||
+    total > size ||
+    pools.some(
+      (p, i) =>
+        p.length === 1 &&
+        Math.max(min[i], all.length === 1 ? size : 0) >
+          repeat * (size - min[i] + 1) &&
+        min[i] > 0,
+    ) ||
+    (all.length === 1 && size > repeat)
+  )
+    throw new RangeError("Impossible length or repeat limit");
+  return { size, pools, min, repeat, all, minLength };
+}
+export function createPolicy(o: PasswordPolicy = {}): PasswordPolicy {
+  compile(o);
+  return structuredClone(o);
+}
+export function validatePassword(value: string, o: PasswordPolicy = {}) {
+  const { pools, min, repeat, all, minLength } = compile(o);
+  const errors: string[] = [];
+  if (value.length < minLength) errors.push("MIN_LENGTH");
+  if (o.length !== undefined && value.length !== o.length)
+    errors.push("LENGTH");
+  if ([...value].some((c) => !all.includes(c)))
+    errors.push("INVALID_CHARACTER");
+  keys.forEach((k, i) => {
+    if ([...value].filter((c) => pools[i].includes(c)).length < min[i])
+      errors.push("MIN_" + k.toUpperCase());
+  });
+  let run = 1;
+  for (let i = 1; i < value.length; i++) {
+    run = value[i] === value[i - 1] ? run + 1 : 1;
+    if (run > repeat) {
+      errors.push("REPEATS");
+      break;
+    }
+  }
+  return { valid: !errors.length, errors };
+}
+export function generatePasswordWithMetadata(o: PasswordPolicy = {}) {
+  const { size, pools, min, repeat, all } = compile(o);
+  return {
+    password: draw(size, pools, min, repeat),
+    length: size,
+    entropyBits:
+      min.some(Boolean) || repeat < size ? null : size * Math.log2(all.length),
+  };
+}
+export function generatePassword(o: PasswordPolicy = {}) {
+  return generatePasswordWithMetadata(o).password;
+}
+export function generatePasswords(count: number, o: PasswordPolicy = {}) {
+  return Array.from({ length: integer(count, 1000) }, () =>
+    generatePassword(o),
+  );
+}
