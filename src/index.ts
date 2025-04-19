@@ -214,3 +214,31 @@ export function generatePasswords(count: number, o: PasswordPolicy = {}) {
     generatePassword(o),
   );
 }
+import { lists } from "./words.js";
+export function generatePassphrase({
+  language = "en",
+  words = 8,
+  separator = "-",
+  capitalize = false,
+}: {
+  language?: "fr" | "en";
+  words?: number;
+  separator?: string;
+  capitalize?: boolean;
+} = {}) {
+  if (
+    !["en", "fr"].includes(language) ||
+    typeof separator !== "string" ||
+    separator.length > 32
+  )
+    throw new RangeError("Invalid phrase options");
+  const list = lists[language],
+    pick = sampler();
+  return Array.from({ length: integer(words, 128, 2) }, () => {
+    const word = list[pick(list.length)];
+    return capitalize ? word[0].toUpperCase() + word.slice(1) : word;
+  }).join(separator);
+}
+export function generatePin({ length = 6 }: { length?: number } = {}) {
+  return draw(integer(length, 128), [alphabets[2]], [0]);
+}
