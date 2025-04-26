@@ -13,3 +13,9 @@ for (const format of ["esm", "cjs"]) {
   });
 }
 copyFileSync("dist/index.d.ts", "dist/index.d.cts");
+await build({
+  entryPoints: ["src/cli.ts"],
+  platform: "node",
+  format: "esm",
+  outfile: "dist/cli.js",
+});
