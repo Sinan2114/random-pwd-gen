@@ -1,6 +1,6 @@
 {
   "name": "random-pwd-gen",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT",
   "author": "Ibrahim Haouari",
   "repository": "github:ibrahim-ih/random-pwd-gen",
@@ -30,7 +30,8 @@
   "files": [
     "dist",
     "CHANGELOG.md",
-    "SECURITY.md"
+    "SECURITY.md",
+    "NOTICE.md"
   ],
   "engines": {
     "node": ">=22"
@@ -40,13 +41,17 @@
     "prepack": "npm run build",
     "test": "npm run build && node --test tests/*.test.mjs",
     "check": "prettier --check src tests && tsc --noEmit",
-    "smoke": "node tests/package.mjs"
+    "smoke": "node tests/package.mjs",
+    "bench": "npm run build && node bench.mjs"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "esbuild": "^0.27.0",
-    "typescript": "^5.9.2",
-    "prettier": "^3.6.2",
     "fast-check": "^4.3.0",
-    "@types/node": "^22.0.0"
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2"
+  },
+  "bin": {
+    "random-pwd-gen": "dist/cli.js"
   }
 }

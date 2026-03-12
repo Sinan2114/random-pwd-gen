@@ -7,3 +7,6 @@ Repair distribution, Web Crypto sampling, strict categories and exclusions. Requ
 
 ## 2.0.0
 Functional API, shared policies, validation, presets, batches and entropy metadata.
+
+## 2.1.0
+CLI, bilingual phrases, PIN strings, property testing and benchmarks.
