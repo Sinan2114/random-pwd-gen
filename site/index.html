@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Générateur de mots de passe, phrases secrètes et codes PIN hors ligne. Secure local password generator for JavaScript and TypeScript."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline'; connect-src 'none'"
+    />
+    <title>random-pwd-gen · Générateur local</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --bg: #f4f4ec;
+        --fg: #152e27;
+        --panel: white;
+        --line: #c7d2ca;
+        --muted: #465e56;
+        --action: #acf981;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.5 system-ui;
+        margin: 0;
+      }
+      body.dark {
+        --bg: #0e1c19;
+        --fg: #f4fff8;
+        --panel: #192c26;
+        --muted: #aec4b9;
+        --line: #39534a;
+      }
+      main {
+        width: min(720px, 92vw);
+        margin: auto;
+        padding: 28px 0 64px;
+      }
+      header,
+      nav,
+      .row,
+      section,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 48px;
+      }
+      strong,
+      code,
+      pre,
+      output {
+        font-family: ui-monospace, monospace;
+      }
+      strong {
+        margin-right: auto;
+        letter-spacing: -0.6px;
+      }
+      strong span {
+        background: var(--action);
+        color: #163828;
+        padding: 6px;
+        border-radius: 8px;
+      }
+      h1 {
+        font-size: clamp(32px, 6vw, 52px);
+        line-height: 1.04;
+        letter-spacing: -0.055em;
+        margin: 12px 0;
+      }
+      p,
+      small,
+      footer {
+        color: var(--muted);
+      }
+      article,
+      details {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: var(--panel);
+        padding: clamp(14px, 4vw, 28px);
+        margin-top: 24px;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: transparent;
+        color: inherit;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        font: inherit;
+        font-weight: 600;
+      }
+      nav button {
+        flex: 1;
+        font-size: 14px;
+        padding: 10px 3px;
+        border: 0;
+      }
+      button[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      button:hover {
+        outline: 2px solid #65b880;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #41aa7d;
+      }
+      output {
+        display: block;
+        font-size: clamp(21px, 4vw, 31px);
+        overflow-wrap: anywhere;
+        letter-spacing: -0.04em;
+        padding: 26px 0;
+        min-height: 110px;
+      }
+      section {
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 22px;
+        margin-bottom: 24px;
+      }
+      section button {
+        flex: 1;
+      }
+      .primary {
+        background: var(--action);
+        color: #12382d;
+        border: 1px solid transparent;
+      }
+      input {
+        accent-color: #27885f;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 16px 0 22px;
+      }
+      input[type="checkbox"] {
+        width: 17px;
+        height: 17px;
+        vertical-align: middle;
+      }
+      #checks {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        font-size: 15px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--bg);
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 14px;
+      }
+      footer {
+        margin-top: 22px;
+        font-size: 13px;
+      }
+      #status {
+        font-size: 14px;
+      }
+      @media (max-width: 480px) {
+        header button {
+          padding: 7px;
+        }
+        strong {
+          font-size: 14px;
+        }
+        nav {
+          gap: 3px;
+        }
+        nav button {
+          font-size: 12px;
+        }
+        #checks {
+          font-size: 13px;
+        }
+        header {
+          margin-bottom: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong><span>✳</span> random-pwd-gen</strong
+        ><button id="theme" aria-label="Thème / Theme">◐</button
+        ><button id="lang">EN</button>
+      </header>
+      <small data-t="LOCAL · HORS LIGNE|LOCAL · OFFLINE"></small>
+      <h1 data-t="Générateur de secrets|Secret generator"></h1>
+      <p
+        data-t="Tout se passe dans votre navigateur. Aucun envoi, aucun stockage.|Everything stays in this browser. Nothing is sent or saved."
+      ></p>
+      <article>
+        <nav>
+          <button data-t="Mot de passe|Password"></button
+          ><button data-t="Phrase secrète|Passphrase"></button
+          ><button>PIN</button>
+        </nav>
+        <output id="result" aria-live="off"></output>
+        <section>
+          <button
+            id="refresh"
+            class="primary"
+            data-t="↻ Générer|↻ Generate"
+          ></button
+          ><button id="copy" data-t="Copier|Copy"></button>
+        </section>
+        <div class="row">
+          <label for="size" id="label"></label><b id="num"></b>
+        </div>
+        <input type="range" id="size" />
+        <div id="checks"></div>
+        <label id="dict"
+          ><span data-t="Dictionnaire|Dictionary"></span>
+          <select id="language">
+            <option value="fr">Français</option>
+            <option value="en">English</option>
+          </select></label
+        >
+        <div role="status" id="status"></div>
+      </article>
+      <details open>
+        <summary
+          data-t="Intégration JavaScript|JavaScript integration"
+        ></summary>
+        <pre>npm install random-pwd-gen</pre>
+        <pre id="snippet"></pre>
+        <p
+          data-t="Les options ci-dessus actualisent cet exemple. Chaque appel produit un nouveau résultat.|The controls update this example. Each call generates a fresh result."
+        ></p>
+      </details>
+      <footer><code>random-pwd-gen · 2.2.0</code>MIT</footer>
+    </main>
+    <script>
+      /*BUNDLE*/
+    </script>
+  </body>
+</html>
