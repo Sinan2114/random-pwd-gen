@@ -54,3 +54,13 @@ After installation run npx random-pwd-gen --help. Output goes to stdout, so avoi
 Use generatePin({length:6}) for numeric strings including leading zeros. Rate limits and expiry belong in the application. generatePassphrase({language:'fr',words:8,separator:'-',capitalize:true}) draws independently from 2048 words per language (English default, French optional). See NOTICE.md. These phrases are not wallet recovery phrases.
 
 Development: npm ci, npm run check, npm test, npm run smoke, npm run bench.
+
+## Offline playground
+
+Run npm ci and npm run build, then open build/index.html locally. Choose password, phrase or PIN, edit settings and inspect the matching JavaScript. Switch between French and English or light and dark themes. No analytics, storage or external assets. Clipboard access may require a secure context. Clear copied secrets from clipboard history. Run npm run browser with Google Chrome installed for offline desktop and mobile checks.
+
+See [React](examples/React.tsx), [Vue](examples/Vue.vue), [Angular](examples/Angular.ts) and [Node](examples/node.mjs). These snippets display generated values for demonstration. Avoid displaying secrets on shared screens.
+
+## Local releases
+
+The local tags 1.2.0 through 2.2.0 have simulated commit and tag dates. They do not represent publication dates. To use the local release before registry publication, run npm pack in the checkout, then npm install /path/to/random-pwd-gen-2.2.0.tgz in the consuming project. No command in the verification workflow publishes a package.
