@@ -10,3 +10,6 @@ Functional API, shared policies, validation, presets, batches and entropy metada
 
 ## 2.1.0
 CLI, bilingual phrases, PIN strings, property testing and benchmarks.
+
+## 2.2.0
+Offline interactive bilingual site, integration examples, browser tests and installed CLI checks.

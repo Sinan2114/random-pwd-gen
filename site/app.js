@@ -1,0 +1,108 @@
+import {
+  generatePassword,
+  generatePin,
+  generatePassphrase,
+} from "../src/index.ts";
+const $ = (id) => document.getElementById(id);
+const tabs = [...document.querySelectorAll("nav button")];
+let en = false,
+  mode = 0;
+const keys = ["lowercase", "uppercase", "numbers", "symbols", "excludeSimilar"];
+const boxes = keys.map((key, i) => {
+  const label = document.createElement("label"),
+    input = document.createElement("input"),
+    span = document.createElement("span");
+  input.type = "checkbox";
+  input.checked = i !== 4;
+  span.dataset.t = [
+    "Minuscules|Lowercase",
+    "Majuscules|Uppercase",
+    "Chiffres|Numbers",
+    "Symboles|Symbols",
+    "Sans ambiguïté|Skip similar",
+  ][i];
+  label.append(input, span);
+  $("checks").append(label);
+  return input;
+});
+function translate() {
+  document.documentElement.lang = en ? "en" : "fr";
+  $("lang").textContent = en ? "FR" : "EN";
+  document
+    .querySelectorAll("[data-t]")
+    .forEach((el) => (el.textContent = el.dataset.t.split("|")[+en]));
+  $("label").textContent =
+    mode === 1 ? (en ? "Words" : "Nombre de mots") : en ? "Length" : "Longueur";
+}
+function generate() {
+  $("status").textContent = "";
+  const n = Number($("size").value);
+  $("num").textContent = n;
+  const opts =
+    mode === 0
+      ? {
+          length: n,
+          ...Object.fromEntries(keys.map((k, i) => [k, boxes[i].checked])),
+        }
+      : mode === 1
+        ? { words: n, language: $("language").value }
+        : { length: n };
+  const fn = [generatePassword, generatePassphrase, generatePin][mode];
+  const name = ["generatePassword", "generatePassphrase", "generatePin"][mode];
+  $("snippet").textContent =
+    "import { " +
+    name +
+    " } from 'random-pwd-gen'\n\nconst secret = " +
+    name +
+    "(" +
+    JSON.stringify(opts, null, 2) +
+    ")";
+  $("copy").disabled = true;
+  try {
+    $("result").textContent = fn(opts);
+    $("copy").disabled = false;
+  } catch {
+    $("result").textContent = "";
+    $("snippet").textContent = "";
+    $("status").textContent = en
+      ? "Check the selected categories and Web Crypto availability."
+      : "Vérifiez les catégories et la disponibilité de Web Crypto.";
+  }
+}
+function select(i) {
+  mode = i;
+  tabs.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  $("checks").hidden = i !== 0;
+  $("dict").hidden = i !== 1;
+  Object.assign($("size"), {
+    min: [8, 4, 4][i],
+    max: [64, 16, 12][i],
+    value: [20, 8, 6][i],
+  });
+  translate();
+  generate();
+}
+tabs.forEach((b, i) => (b.onclick = () => select(i)));
+$("theme").onclick = () => document.body.classList.toggle("dark");
+$("lang").onclick = () => {
+  en = !en;
+  translate();
+  $("status").textContent = "";
+};
+$("refresh").onclick = generate;
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("result").textContent);
+    $("status").textContent = en ? "Copied" : "Copié";
+  } catch {
+    $("status").textContent = en
+      ? "Select and copy manually"
+      : "Sélectionnez et copiez manuellement";
+  }
+};
+document.querySelector("article").oninput = generate;
+document.body.classList.toggle(
+  "dark",
+  matchMedia("(prefers-color-scheme: dark)").matches,
+);
+select(0);

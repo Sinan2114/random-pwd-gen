@@ -19,3 +19,22 @@ await build({
   format: "esm",
   outfile: "dist/cli.js",
 });
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+const site = await build({
+  entryPoints: ["site/app.js"],
+  bundle: true,
+  write: false,
+  minify: true,
+});
+mkdirSync("build", { recursive: true });
+writeFileSync(
+  "build/index.html",
+  readFileSync("site/index.html", "utf8").replace(
+    "/*BUNDLE*/",
+    () =>
+      site.outputFiles[0].text +
+      "\n/*" +
+      readFileSync("NOTICE.md", "utf8") +
+      "*/",
+  ),
+);
