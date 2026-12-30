@@ -27,3 +27,7 @@ Local audit corrections with actual commit dates. Strict runtime checks now reje
 - Add the interactive GitHub Pages demo with three examples and copyable ESM and CommonJS snippets.
 - Expand the README with a screenshot, setup instructions, API options and migration examples.
 - Add a manual Pages workflow for main. Test the generated snippets on mobile and desktop layouts.
+
+## 2.2.3
+
+- Update the npm README with registry installation instructions and links to the live demo and package. No runtime changes.
