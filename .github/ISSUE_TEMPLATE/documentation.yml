@@ -1,0 +1,29 @@
+name: Documentation improvement
+description: Identify an unclear example or missing instructions.
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove passwords, tokens and personal data. [Report vulnerabilities privately](https://github.com/ibrahim-ih/random-pwd-gen/security/advisories/new).
+  - type: textarea
+    id: location
+    attributes:
+      label: "Page or file"
+      description: "Link the section or give its file path."
+    validations:
+      required: true
+  - type: textarea
+    id: gap
+    attributes:
+      label: "What was confusing?"
+      description: "Describe what you tried to learn."
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: "Suggested improvement"
+      description: "A sentence or example is enough."
+    validations:
+      required: false

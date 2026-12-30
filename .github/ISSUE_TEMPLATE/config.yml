@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/ibrahim-ih/random-pwd-gen/security/advisories/new
+    about: Do not include security-sensitive details in public issues.
+  - name: Ask a question or discuss an idea
+    url: https://github.com/ibrahim-ih/random-pwd-gen/discussions
+    about: Get help with installation, configuration or integration.
