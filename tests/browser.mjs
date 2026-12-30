@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -17,6 +18,8 @@ try {
       Object.defineProperty(navigator, "clipboard", {
         value: {
           writeText: async (text) => {
+            window.codeOK =
+              text === document.querySelector("#snippet").textContent;
             window.copyOK =
               text === document.querySelector("#result").textContent;
           },
@@ -56,6 +59,42 @@ try {
     await page.locator("#language").selectOption("en");
     await page.getByText("PIN", { exact: true }).click();
     assert.match(await result(), /^\d{6}$/);
+    for (const [id, size] of [
+      ["account", 24],
+      ["phrase", 8],
+      ["numeric", 6],
+    ]) {
+      await page.locator("#" + id).click();
+      const current = await result();
+      assert.equal(
+        id === "phrase" ? current.split("-").length : current.length,
+        size,
+      );
+      for (const format of ["CommonJS", "ESM"]) {
+        await page.locator("#format").selectOption(format);
+        assert.ok(current === (await result()));
+        await page.locator("#codeCopy").click();
+        assert.ok(await page.evaluate(() => window.codeOK));
+        const code = await page.locator("#snippet").textContent();
+        const measure =
+          id === "phrase" ? "secret.split('-').length" : "secret.length";
+        execFileSync(process.execPath, [
+          "--input-type=" + (format === "ESM" ? "module" : "commonjs"),
+          "-e",
+          code +
+            "; if(" +
+            measure +
+            "!==" +
+            size +
+            ")throw Error('wrong size')",
+        ]);
+      }
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
     assert.deepEqual(external, []);
     assert.deepEqual(errors, []);
     await page.close();
