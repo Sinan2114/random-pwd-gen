@@ -57,6 +57,41 @@ function translate() {
   $("label").textContent =
     mode === 1 ? (en ? "Words" : "Nombre de mots") : en ? "Length" : "Longueur";
 }
+let example;
+function renderCode(name, opts) {
+  example = { name, opts };
+  $("codeStatus").textContent = "";
+  $("codeCopy").disabled = false;
+  const path =
+    name === "generatePassphrase" ? "random-pwd-gen" : "random-pwd-gen/core";
+  const statement =
+    $("format").value === "ESM"
+      ? "import { " + name + " } from '" + path + "'"
+      : "const { " + name + " } = require('" + path + "')";
+  $("snippet").textContent =
+    statement +
+    ";\n\nconst secret = " +
+    name +
+    "(" +
+    JSON.stringify(opts, null, 2) +
+    ");";
+}
+$("format").onchange = () => {
+  if (example) renderCode(example.name, example.opts);
+};
+$("codeCopy").onclick = async () => {
+  const previous = example;
+  try {
+    await navigator.clipboard.writeText($("snippet").textContent);
+    if (previous === example)
+      $("codeStatus").textContent = en ? "Copied" : "Copié";
+  } catch {
+    if (previous === example)
+      $("codeStatus").textContent = en
+        ? "Select code manually"
+        : "Sélectionnez le code";
+  }
+};
 function generate() {
   revision++;
   $("status").textContent = "";
@@ -82,14 +117,7 @@ function generate() {
     mode
   ];
   const name = ["generatePassword", "generatePassphrase", "generatePin"][mode];
-  $("snippet").textContent =
-    "import { " +
-    name +
-    " } from 'random-pwd-gen'\n\nconst secret = " +
-    name +
-    "(" +
-    JSON.stringify(opts, null, 2) +
-    ")";
+  renderCode(name, opts);
   $("copy").disabled = true;
   try {
     const value = fn(opts);
@@ -99,10 +127,12 @@ function generate() {
   } catch {
     $("result").textContent = "";
     $("snippet").textContent = "";
+    example = null;
+    $("codeCopy").disabled = true;
   }
   describe();
 }
-function select(i) {
+function select(i, length) {
   mode = i;
   tabs.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
   $("strictRow").hidden = i !== 0;
@@ -111,7 +141,7 @@ function select(i) {
   Object.assign($("size"), {
     min: [8, 4, 4][i],
     max: [64, 16, 12][i],
-    value: [20, 8, 6][i],
+    value: length ?? [20, 8, 6][i],
   });
   translate();
   generate();
@@ -120,6 +150,7 @@ tabs.forEach((b, i) => (b.onclick = () => select(i)));
 $("theme").onclick = () => document.body.classList.toggle("dark");
 $("lang").onclick = () => {
   en = !en;
+  $("codeStatus").textContent = "";
   translate();
   $("status").textContent = "";
   describe();
@@ -143,4 +174,14 @@ document.body.classList.toggle(
   "dark",
   matchMedia("(prefers-color-scheme: dark)").matches,
 );
+$("account").onclick = () => {
+  boxes.forEach((b, i) => (b.checked = i !== 4));
+  $("strict").checked = true;
+  select(0, 24);
+};
+$("phrase").onclick = () => {
+  $("language").value = en ? "en" : "fr";
+  select(1);
+};
+$("numeric").onclick = () => select(2);
 select(0);
