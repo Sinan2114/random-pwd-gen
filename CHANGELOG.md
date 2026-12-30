@@ -37,3 +37,12 @@ Local audit corrections with actual commit dates. Strict runtime checks now reje
 - Automate stable releases from Git tags with Node.js 22 and 24 checks, npm trusted publishing and verification of the installed public package.
 - Deploy the matching demo and attach the npm archive and SHA-256 checksum to each GitHub Release.
 - Add status badges and a Gitflow guide for safe retries. The password generation API is unchanged.
+
+## 2.3.0
+
+### Community and open source
+
+- Start with one of [five first contributions](https://github.com/ibrahim-ih/random-pwd-gen/labels/good%20first%20issue) or explore the [public roadmap](https://github.com/ibrahim-ih/random-pwd-gen/blob/2.3.0/ROADMAP.md).
+- Add contributor, governance, support and conduct guides, issue forms, a pull request checklist and code ownership.
+- Enable Discussions, private vulnerability reports, CodeQL, secret scanning and Dependabot.
+- Include the community guides in the npm package. The JavaScript API and runtime dependencies are unchanged.
