@@ -19,7 +19,7 @@ Requirements: Node.js 22+ for the CLI and build, or a modern browser with Web Cr
 This release is local. Run `npm pack` in the checkout, then install the archive in the consuming project. The older registry version lacks this API.
 
 ```sh
-npm install /path/to/random-pwd-gen-2.2.1.tgz
+npm install /path/to/random-pwd-gen-2.2.2.tgz
 ```
 
 Use `random-pwd-gen/core` for passwords and PINs without the dictionaries.
@@ -123,7 +123,7 @@ See [React](examples/React.tsx), [Vue](examples/Vue.vue), [Angular](examples/Ang
 
 ## Local releases
 
-The local tags 1.2.0 through 2.2.0 have simulated commit and tag dates. They do not represent publication dates. To use the local release before registry publication, run npm pack in the checkout, then npm install /path/to/random-pwd-gen-2.2.1.tgz in the consuming project. No command in the verification workflow publishes a package.
+The local tags 1.2.0 through 2.2.0 have simulated commit and tag dates. They do not represent publication dates. To use the local release before registry publication, run npm pack in the checkout, then npm install /path/to/random-pwd-gen-2.2.2.tgz in the consuming project. No command in the verification workflow publishes a package.
 
 ## API reference
 
