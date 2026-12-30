@@ -31,3 +31,9 @@ Local audit corrections with actual commit dates. Strict runtime checks now reje
 ## 2.2.3
 
 - Update the npm README with registry installation instructions and links to the live demo and package. No runtime changes.
+
+## 2.2.4
+
+- Automate stable releases from Git tags with Node.js 22 and 24 checks, npm trusted publishing and verification of the installed public package.
+- Deploy the matching demo and attach the npm archive and SHA-256 checksum to each GitHub Release.
+- Add status badges and a Gitflow guide for safe retries. The password generation API is unchanged.
