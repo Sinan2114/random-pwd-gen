@@ -1,22 +1,55 @@
 name: Publish npm
 on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
   workflow_dispatch:
     inputs:
       version:
-        description: Existing release tag without a v prefix
+        description: Stable tag to resume from main (without v)
         required: true
         type: string
 
 permissions:
   contents: read
-
 concurrency:
-  group: npm-publish
-  cancel-in-progress: false
+  group: stable-release
+  queue: max
 
 jobs:
+  guard:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.guard.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: guard
+        env:
+          VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+          else
+            test "$GITHUB_REF" = "refs/tags/$VERSION"
+          fi
+          [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$VERSION" = "$(node -p "require('./package.json').version")"
+          test "$(node -p "require('./package.json').name")" = random-pwd-gen
+          git merge-base --is-ancestor "refs/tags/$VERSION" refs/remotes/origin/main
+          git diff --exit-code "refs/tags/$VERSION" HEAD
+          grep -Fx "## $VERSION" CHANGELOG.md
+          node .github/scripts/registry.mjs guard
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: guard
+    uses: ./.github/workflows/main.yml
+
   publish:
-    if: github.ref == 'refs/heads/main'
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,24 +57,54 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: Verify version and tagged sources
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          set -eu
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          test "$VERSION" = "$(node -p "require('./package.json').version")"
-          test "$(node -p "require('./package.json').name")" = random-pwd-gen
-          git merge-base --is-ancestor "refs/tags/$VERSION" HEAD
-          git diff --exit-code "refs/tags/$VERSION" HEAD -- . ':(exclude).github/workflows'
       - run: npm ci
-      - run: npm run check
-      - run: npm test
-      - run: npm run smoke
-      - run: npm publish --access public
+      - run: npm pack --silent
+      - run: node .github/scripts/test-guard.mjs
+      - id: registry
+        run: node .github/scripts/registry.mjs before
+      - if: steps.registry.outputs.exists == 'false'
+        run: npm publish --access public --ignore-scripts
+
+  verify-public:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm pack --silent
+      - run: node .github/scripts/test-guard.mjs
+      - run: node .github/scripts/registry.mjs verify
+
+  pages:
+    needs: verify-public
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+
+  release:
+    needs: [guard, pages]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Publish release notes and verified npm archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.guard.outputs.version }}
+        run: bash .github/scripts/release.sh

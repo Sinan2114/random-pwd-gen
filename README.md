@@ -1,5 +1,13 @@
 # random-pwd-gen
 
+[![npm](https://img.shields.io/npm/v/random-pwd-gen)](https://www.npmjs.com/package/random-pwd-gen)
+[![Monthly downloads](https://img.shields.io/npm/dm/random-pwd-gen)](https://www.npmjs.com/package/random-pwd-gen)
+[![CI](https://img.shields.io/github/actions/workflow/status/ibrahim-ih/random-pwd-gen/main.yml?label=CI)](https://github.com/ibrahim-ih/random-pwd-gen/actions/workflows/main.yml)
+[![Publish](https://img.shields.io/github/actions/workflow/status/ibrahim-ih/random-pwd-gen/publish.yml?label=publish)](https://github.com/ibrahim-ih/random-pwd-gen/actions/workflows/publish.yml)
+[![Pages](https://img.shields.io/website?url=https%3A%2F%2Fibrahim-ih.github.io%2Frandom-pwd-gen%2F&label=Pages)](https://ibrahim-ih.github.io/random-pwd-gen/)
+[![License](https://img.shields.io/npm/l/random-pwd-gen)](LICENSE)
+[![Node.js](https://img.shields.io/node/v/random-pwd-gen)](https://nodejs.org/)
+
 Generate passwords, passphrases and PINs in Node.js or a browser. Use one policy to create passwords and validate user input. The library uses Web Crypto and has no runtime dependencies.
 
 **[Quick start](#quick-start) · [Interactive demo](#interactive-demo) · [Policies](#policies) · [CLI](#cli-and-phrases) · [API](#api-reference) · [Development](#development)**
@@ -158,11 +166,9 @@ No analytics, remote scripts or password storage are used by the demo. Avoid log
 | `npm run browser` | Run offline mobile and desktop checks in Google Chrome      |
 | `npm run bench`   | Measure local generation throughput                         |
 
-## GitHub Pages
+## Releases and GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) is manual. A push alone will not deploy the site. To update the [live demo](https://ibrahim-ih.github.io/random-pwd-gen/), open **Actions → GitHub Pages → Run workflow** and select `main`. The workflow tests the build and deploys only `build/`.
-
-See [GitHub's custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+Stable version tags trigger tests, npm publication, verification of the public package, deployment of the [live demo](https://ibrahim-ih.github.io/random-pwd-gen/) and a [GitHub Release](https://github.com/ibrahim-ih/random-pwd-gen/releases) with checksums. Branch pushes run checks only. See the [release and recovery guide](RELEASING.md).
 
 ## License
 

@@ -3,7 +3,10 @@
   "version": "2.2.3",
   "license": "MIT",
   "author": "Ibrahim Haouari",
-  "repository": "github:ibrahim-ih/random-pwd-gen",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ibrahim-ih/random-pwd-gen.git"
+  },
   "description": "Secure password generation for browsers and Node.js",
   "keywords": [
     "password",
@@ -42,7 +45,8 @@
     "CHANGELOG.md",
     "SECURITY.md",
     "NOTICE.md",
-    "docs/playground.png"
+    "docs/playground.png",
+    "RELEASING.md"
   ],
   "engines": {
     "node": ">=22"

@@ -1,40 +1,57 @@
 name: GitHub Pages
 on:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
   group: pages
-  cancel-in-progress: false
-
+  queue: max
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'push' && github.ref_type == 'tag')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
+      - run: node .github/scripts/registry.mjs latest
       - run: npm ci
       - run: npm run check
       - run: npm test
       - run: node tests/browser.mjs
+      - id: html
+        run: echo "digest=$(sha256sum build/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: build
+    outputs:
+      digest: ${{ steps.html.outputs.digest }}
   deploy:
     needs: build
     runs-on: ubuntu-latest
     permissions:
       pages: write
       id-token: write
+      contents: read
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Check public HTML against the tested build
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for i in {1..30}; do
+            if curl -fsSL --max-time 10 "$URL?run=$GITHUB_RUN_ID-$i" -o live.html &&
+               echo "$DIGEST  live.html" | sha256sum --check; then exit 0; fi
+            sleep 10
+          done
+          exit 1
