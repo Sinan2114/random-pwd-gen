@@ -392,20 +392,19 @@
           ></p>
         </aside>
       </div>
-      <details id="install">
+      <details id="install" open>
         <summary
           data-t="Installer la bibliothèque|Install the library"
         ></summary>
         <p
-          data-t="Dans le dépôt contenant la version {{version}}, créez une archive avec Node.js 22 ou plus récent.|In the checkout containing version {{version}}, build an archive with Node.js 22 or later."
+          data-t="Dans le dossier de votre projet, lancez cette commande puis utilisez le code ci-dessus.|Run this command in your project directory, then use the code above."
         ></p>
-        <pre>
-npm ci
-npm pack</pre>
-        <p
-          data-t="Dans votre application, adaptez le chemin de l’archive puis utilisez le code ci-dessus.|In your app, adjust the archive path and use the code above."
-        ></p>
-        <pre>npm install /path/to/random-pwd-gen-{{version}}.tgz</pre>
+        <pre>npm install random-pwd-gen</pre>
+        <a
+          href="https://www.npmjs.com/package/random-pwd-gen"
+          rel="noreferrer"
+          data-t="Voir sur npm ↗|View on npm ↗"
+        ></a>
       </details>
       <footer>
         <code>random-pwd-gen · {{version}}</code
