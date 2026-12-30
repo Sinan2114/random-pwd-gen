@@ -6,6 +6,8 @@ Generate passwords, passphrases and PINs in Node.js or a browser. Use one policy
 
 ## Interactive demo
 
+[Try the live generator](https://ibrahim-ih.github.io/random-pwd-gen/) · [View the package on npm](https://www.npmjs.com/package/random-pwd-gen)
+
 ![French playground with a masked password and matching JavaScript example](docs/playground.png)
 
 Choose **Account** for a 24-character password with all four groups, **Phrase** for eight independent words, or **Code** for a six-digit PIN. Adjust the settings and switch between ESM and CommonJS. **Copy code** copies the recipe. **Copy** under the result copies the current secret.
@@ -16,10 +18,10 @@ To preview the page from the checkout, run `npm ci` and `npm run build`, then op
 
 Requirements: Node.js 22+ for the CLI and build, or a modern browser with Web Crypto for bundled applications.
 
-This release is local. Run `npm pack` in the checkout, then install the archive in the consuming project. The older registry version lacks this API.
+Install the [npm package](https://www.npmjs.com/package/random-pwd-gen) in your project directory.
 
 ```sh
-npm install /path/to/random-pwd-gen-2.2.2.tgz
+npm install random-pwd-gen
 ```
 
 Use `random-pwd-gen/core` for passwords and PINs without the dictionaries.
@@ -121,9 +123,9 @@ Use generatePin({length:6}) for numeric strings including leading zeros. Rate li
 
 See [React](examples/React.tsx), [Vue](examples/Vue.vue), [Angular](examples/Angular.ts) and [Node](examples/node.mjs). These snippets display generated values for demonstration. Avoid displaying secrets on shared screens.
 
-## Local releases
+## Release history
 
-The local tags 1.2.0 through 2.2.0 have simulated commit and tag dates. They do not represent publication dates. To use the local release before registry publication, run npm pack in the checkout, then npm install /path/to/random-pwd-gen-2.2.2.tgz in the consuming project. No command in the verification workflow publishes a package.
+Tags 1.2.0 through 2.2.0 have simulated commit and tag dates. For publication dates, see the [npm version history](https://www.npmjs.com/package/random-pwd-gen?activeTab=versions).
 
 ## API reference
 
@@ -158,11 +160,7 @@ No analytics, remote scripts or password storage are used by the demo. Avoid log
 
 ## GitHub Pages
 
-The [Pages workflow](.github/workflows/pages.yml) is manual. A push alone will not deploy the site. The expected project path after activation is `ibrahim-ih.github.io/random-pwd-gen/`.
-
-1. Make the workflow available on the default branch and on `main`.
-2. In **Settings → Pages**, select **GitHub Actions** as the source. Allow `main` in the `github-pages` environment.
-3. Under **Actions → GitHub Pages → Run workflow**, select `main`. The workflow tests the build and deploys only `build/`. Open the URL reported by the deployment job.
+The [Pages workflow](.github/workflows/pages.yml) is manual. A push alone will not deploy the site. To update the [live demo](https://ibrahim-ih.github.io/random-pwd-gen/), open **Actions → GitHub Pages → Run workflow** and select `main`. The workflow tests the build and deploys only `build/`.
 
 See [GitHub's custom workflow guide](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
