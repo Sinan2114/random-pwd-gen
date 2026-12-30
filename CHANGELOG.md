@@ -1,15 +1,23 @@
 # Changelog
 
-Dates in local Git history after 1.1.2 are simulated for this retrospective development series. Tags are local milestones, not npm publication dates.
+Dates in local Git history from 1.2.0 through 2.2.0 are simulated for this retrospective development series. Tags are local milestones, not npm publication dates.
 
 ## 1.2.0
+
 Repair distribution, Web Crypto sampling, strict categories and exclusions. Requires Node 22+ or modern Web Crypto.
 
 ## 2.0.0
+
 Functional API, shared policies, validation, presets, batches and entropy metadata.
 
 ## 2.1.0
+
 CLI, bilingual phrases, PIN strings, property testing and benchmarks.
 
 ## 2.2.0
+
 Offline interactive bilingual site, integration examples, browser tests and installed CLI checks.
+
+## 2.2.1
+
+Local audit corrections with actual commit dates. Strict runtime checks now reject unknown or malformed settings. Repeat limits use constructive selection. Added the dictionary-free core entry, corrected local installation examples, expanded package and browser verification, and updated esbuild.

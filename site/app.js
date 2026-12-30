@@ -1,5 +1,5 @@
 import {
-  generatePassword,
+  generatePasswordWithMetadata,
   generatePin,
   generatePassphrase,
 } from "../src/index.ts";
@@ -25,6 +25,29 @@ const boxes = keys.map((key, i) => {
   $("checks").append(label);
   return input;
 });
+let bits = null,
+  revision = 0;
+function describe() {
+  $("estimate").textContent =
+    mode === 2
+      ? en
+        ? "A PIN needs rate limits and expiry."
+        : "Un PIN nécessite une limite d’essais et une expiration."
+      : bits === null
+        ? en
+          ? "Entropy unavailable with category requirements."
+          : "Entropie non calculée avec les catégories obligatoires."
+        : (en ? "Estimated entropy" : "Entropie estimée") +
+          " · " +
+          bits.toFixed(1) +
+          " bits";
+  if ($("copy").disabled) {
+    $("estimate").textContent = "";
+    $("status").textContent = en
+      ? "Check the selected categories and Web Crypto availability."
+      : "Vérifiez les catégories et la disponibilité de Web Crypto.";
+  }
+}
 function translate() {
   document.documentElement.lang = en ? "en" : "fr";
   $("lang").textContent = en ? "FR" : "EN";
@@ -35,6 +58,7 @@ function translate() {
     mode === 1 ? (en ? "Words" : "Nombre de mots") : en ? "Length" : "Longueur";
 }
 function generate() {
+  revision++;
   $("status").textContent = "";
   const n = Number($("size").value);
   $("num").textContent = n;
@@ -47,7 +71,16 @@ function generate() {
       : mode === 1
         ? { words: n, language: $("language").value }
         : { length: n };
-  const fn = [generatePassword, generatePassphrase, generatePin][mode];
+  if (mode === 0 && $("strict").checked)
+    opts.rules = Object.fromEntries(
+      keys
+        .slice(0, 4)
+        .filter((k) => opts[k])
+        .map((k) => [k, { min: 1 }]),
+    );
+  const fn = [generatePasswordWithMetadata, generatePassphrase, generatePin][
+    mode
+  ];
   const name = ["generatePassword", "generatePassphrase", "generatePin"][mode];
   $("snippet").textContent =
     "import { " +
@@ -59,19 +92,20 @@ function generate() {
     ")";
   $("copy").disabled = true;
   try {
-    $("result").textContent = fn(opts);
+    const value = fn(opts);
+    $("result").textContent = mode === 0 ? value.password : value;
+    bits = mode === 0 ? value.entropyBits : mode === 1 ? n * 11 : null;
     $("copy").disabled = false;
   } catch {
     $("result").textContent = "";
     $("snippet").textContent = "";
-    $("status").textContent = en
-      ? "Check the selected categories and Web Crypto availability."
-      : "Vérifiez les catégories et la disponibilité de Web Crypto.";
   }
+  describe();
 }
 function select(i) {
   mode = i;
   tabs.forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
+  $("strictRow").hidden = i !== 0;
   $("checks").hidden = i !== 0;
   $("dict").hidden = i !== 1;
   Object.assign($("size"), {
@@ -88,13 +122,17 @@ $("lang").onclick = () => {
   en = !en;
   translate();
   $("status").textContent = "";
+  describe();
 };
 $("refresh").onclick = generate;
 $("copy").onclick = async () => {
+  const id = revision;
   try {
     await navigator.clipboard.writeText($("result").textContent);
+    if (id !== revision) return;
     $("status").textContent = en ? "Copied" : "Copié";
   } catch {
+    if (id !== revision) return;
     $("status").textContent = en
       ? "Select and copy manually"
       : "Sélectionnez et copiez manuellement";
