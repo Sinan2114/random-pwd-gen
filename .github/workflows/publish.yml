@@ -1,0 +1,47 @@
+name: Publish npm
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release tag without a v prefix
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Verify version and tagged sources
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -eu
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$VERSION" = "$(node -p "require('./package.json').version")"
+          test "$(node -p "require('./package.json').name")" = random-pwd-gen
+          git merge-base --is-ancestor "refs/tags/$VERSION" HEAD
+          git diff --exit-code "refs/tags/$VERSION" HEAD -- . ':(exclude).github/workflows'
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run smoke
+      - run: npm publish --access public
