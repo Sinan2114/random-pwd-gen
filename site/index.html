@@ -36,7 +36,7 @@
         --line: #39534a;
       }
       main {
-        width: min(720px, 92vw);
+        width: min(1120px, 92vw);
         margin: auto;
         padding: 28px 0 64px;
       }
@@ -51,7 +51,7 @@
         justify-content: space-between;
       }
       header {
-        margin-bottom: 48px;
+        margin-bottom: 32px;
       }
       strong,
       code,
@@ -205,71 +205,218 @@
           margin-bottom: 32px;
         }
       }
+
+      a {
+        color: inherit;
+        text-underline-offset: 4px;
+      }
+      header a {
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      aside {
+        background: #112e28;
+        color: #ecfff4;
+        padding: 26px;
+        border-radius: 20px;
+        margin-top: 24px;
+        min-width: 0;
+      }
+      aside p {
+        color: #c0d8cf;
+        font-size: 14px;
+      }
+      aside select,
+      aside button {
+        border-color: #628378;
+        font-size: 14px;
+      }
+      aside select {
+        background: #112e28;
+      }
+      aside pre {
+        background: #0b211d;
+        color: #b8f791;
+        min-height: 290px;
+        padding: 20px;
+        line-height: 1.55;
+      }
+      #codeStatus {
+        font-size: 14px;
+        color: #b8f791;
+      }
+      .examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        margin-top: 22px;
+      }
+      .examples button {
+        font-size: 14px;
+        border-radius: 99px;
+        padding: 7px 14px;
+      }
+      .examples small {
+        margin-right: 6px;
+      }
+      #estimate {
+        color: var(--muted);
+      }
+      #codeCopy:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #install {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      footer {
+        flex-wrap: wrap;
+      }
+      @media (max-width: 900px) {
+        main {
+          max-width: 680px;
+        }
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+        }
+        aside pre {
+          min-height: 0;
+        }
+        aside {
+          padding: 18px;
+        }
+      }
+      @media (max-width: 490px) {
+        header a {
+          display: none;
+        }
+        .examples small {
+          width: 100%;
+        }
+        .examples button {
+          font-size: 12px;
+          padding: 6px 9px;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
       <header>
         <strong><span>✳</span> random-pwd-gen</strong
+        ><a href="https://github.com/ibrahim-ih/random-pwd-gen" rel="noreferrer"
+          >GitHub ↗</a
         ><button id="theme" aria-label="Thème / Theme">◐</button
         ><button id="lang">EN</button>
       </header>
-      <small data-t="LOCAL · HORS LIGNE|LOCAL · OFFLINE"></small>
+      <small
+        data-t="WEB CRYPTO · EXÉCUTION LOCALE|WEB CRYPTO · RUNS LOCALLY"
+      ></small>
       <h1 data-t="Générateur de secrets|Secret generator">
         Générateur de secrets
       </h1>
       <p
         data-t="Tout se passe dans votre navigateur. Le site ne transmet ni ne conserve vos secrets.|Everything stays in this browser. The page never transmits or saves your secrets."
       ></p>
-      <article>
-        <nav>
-          <button data-t="Mot de passe|Password"></button
-          ><button data-t="Phrase secrète|Passphrase"></button
-          ><button>PIN</button>
-        </nav>
-        <output id="result" aria-live="off"></output>
-        <section>
-          <button
-            id="refresh"
-            class="primary"
-            data-t="↻ Générer|↻ Generate"
-          ></button
-          ><button id="copy" data-t="Copier|Copy"></button>
-        </section>
-        <div class="row">
-          <label for="size" id="label"></label><b id="num"></b>
-        </div>
-        <input type="range" id="size" />
-        <div id="checks"></div>
-        <label id="strictRow"
-          ><input type="checkbox" id="strict" /><span
-            data-t="Au moins un caractère de chaque catégorie cochée|Require every selected category"
-          ></span
-        ></label>
-        <p id="estimate"></p>
-        <label id="dict"
-          ><span data-t="Dictionnaire|Dictionary"></span>
-          <select id="language">
-            <option value="fr">Français</option>
-            <option value="en">English</option>
-          </select></label
-        >
-        <div role="status" id="status"></div>
-      </article>
-      <details open>
+      <div class="examples">
+        <small data-t="EXEMPLES|EXAMPLES"></small>
+        <button
+          id="account"
+          data-t="Compte · 24 caractères|Account · 24 characters"
+        ></button>
+        <button id="phrase" data-t="Phrase · 8 mots|Phrase · 8 words"></button>
+        <button
+          id="numeric"
+          data-t="Code · 6 chiffres|Code · 6 digits"
+        ></button>
+      </div>
+      <div class="grid">
+        <article>
+          <nav>
+            <button data-t="Mot de passe|Password"></button
+            ><button data-t="Phrase secrète|Passphrase"></button
+            ><button>PIN</button>
+          </nav>
+          <output id="result" aria-live="off"></output>
+          <section>
+            <button
+              id="refresh"
+              class="primary"
+              data-t="↻ Générer|↻ Generate"
+            ></button
+            ><button id="copy" data-t="Copier|Copy"></button>
+          </section>
+          <div class="row">
+            <label for="size" id="label"></label><b id="num"></b>
+          </div>
+          <input type="range" id="size" />
+          <div id="checks"></div>
+          <label id="strictRow"
+            ><input type="checkbox" id="strict" /><span
+              data-t="Au moins un caractère de chaque catégorie cochée|Require every selected category"
+            ></span
+          ></label>
+          <p id="estimate"></p>
+          <label id="dict"
+            ><span data-t="Dictionnaire|Dictionary"></span>
+            <select id="language">
+              <option value="fr">Français</option>
+              <option value="en">English</option>
+            </select></label
+          >
+          <div role="status" id="status"></div>
+        </article>
+        <aside>
+          <div class="row">
+            <label for="format" data-t="Code JavaScript|JavaScript code"></label
+            ><select id="format">
+              <option>ESM</option>
+              <option>CommonJS</option>
+            </select>
+          </div>
+          <pre id="snippet"></pre>
+          <div class="row">
+            <button id="codeCopy" data-t="Copier le code|Copy code"></button
+            ><span id="codeStatus" role="status"></span>
+          </div>
+          <p
+            data-t="Le code reprend vos réglages. Le secret affiché n’y figure jamais.|This code uses your settings. It never includes the displayed secret."
+          ></p>
+        </aside>
+      </div>
+      <details id="install">
         <summary
-          data-t="Intégration JavaScript|JavaScript integration"
+          data-t="Installer la bibliothèque|Install the library"
         ></summary>
         <p
-          data-t="Depuis le dossier contenant l’archive locale|From the folder containing the local archive"
+          data-t="Dans le dépôt contenant la version {{version}}, créez une archive avec Node.js 22 ou plus récent.|In the checkout containing version {{version}}, build an archive with Node.js 22 or later."
         ></p>
-        <pre>npm install ./random-pwd-gen-{{version}}.tgz</pre>
-        <pre id="snippet"></pre>
+        <pre>
+npm ci
+npm pack</pre>
         <p
-          data-t="Les options ci-dessus actualisent cet exemple. Chaque appel produit un nouveau résultat.|The controls update this example. Each call generates a fresh result."
+          data-t="Dans votre application, adaptez le chemin de l’archive puis utilisez le code ci-dessus.|In your app, adjust the archive path and use the code above."
         ></p>
+        <pre>npm install /path/to/random-pwd-gen-{{version}}.tgz</pre>
       </details>
-      <footer><code>random-pwd-gen · {{version}}</code>MIT</footer>
+      <footer>
+        <code>random-pwd-gen · {{version}}</code
+        ><a
+          href="https://github.com/ibrahim-ih/random-pwd-gen#readme"
+          rel="noreferrer"
+          >README ↗</a
+        ><a href="https://github.com/ibrahim-ih/random-pwd-gen" rel="noreferrer"
+          >GitHub ↗</a
+        >MIT
+      </footer>
     </main>
     <script>
       /*BUNDLE*/

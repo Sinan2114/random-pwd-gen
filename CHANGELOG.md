@@ -21,3 +21,9 @@ Offline interactive bilingual site, integration examples, browser tests and inst
 ## 2.2.1
 
 Local audit corrections with actual commit dates. Strict runtime checks now reject unknown or malformed settings. Repeat limits use constructive selection. Added the dictionary-free core entry, corrected local installation examples, expanded package and browser verification, and updated esbuild.
+
+## 2.2.2
+
+- Add the interactive GitHub Pages demo with three examples and copyable ESM and CommonJS snippets.
+- Expand the README with a screenshot, setup instructions, API options and migration examples.
+- Add a manual Pages workflow for main. Test the generated snippets on mobile and desktop layouts.

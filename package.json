@@ -1,6 +1,6 @@
 {
   "name": "random-pwd-gen",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "license": "MIT",
   "author": "Ibrahim Haouari",
   "repository": "github:ibrahim-ih/random-pwd-gen",
@@ -41,7 +41,8 @@
     "dist",
     "CHANGELOG.md",
     "SECURITY.md",
-    "NOTICE.md"
+    "NOTICE.md",
+    "docs/playground.png"
   ],
   "engines": {
     "node": ">=22"
