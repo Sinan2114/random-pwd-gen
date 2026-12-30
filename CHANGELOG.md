@@ -46,3 +46,10 @@ Local audit corrections with actual commit dates. Strict runtime checks now reje
 - Add contributor, governance, support and conduct guides, issue forms, a pull request checklist and code ownership.
 - Enable Discussions, private vulnerability reports, CodeQL, secret scanning and Dependabot.
 - Include the community guides in the npm package. The JavaScript API and runtime dependencies are unchanged.
+
+## 2.3.1
+
+- Update fast-check to 5.0.1 and switch property tests to its namespace export (#19).
+- Move the build to TypeScript 7.1.2 with explicit Node types and source root. Update @types/node to 26.6.12 (#20, #21).
+- Upgrade actions/setup-node to v7 and actions/upload-pages-artifact to v5 (#17, #18).
+- Preserve the public API, Node.js 22+ support and zero runtime dependencies.
