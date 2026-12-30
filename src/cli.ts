@@ -30,6 +30,9 @@ try {
       Object.keys(v).some((k) => k !== "count" && !allowed[mode].includes(k))
     )
       throw Error("Invalid arguments. See --help");
+    for (const n of [v.count, v.length, v.words])
+      if (n !== undefined && !/^\d+$/.test(n))
+        throw Error("Expected decimal integers");
     const count = Number(v.count ?? 1);
     if (!Number.isInteger(count) || count < 1 || count > 1000)
       throw Error("Count must be 1–1000");
