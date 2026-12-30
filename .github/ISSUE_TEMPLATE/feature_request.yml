@@ -1,0 +1,29 @@
+name: Feature request
+description: Describe a use case and a proposed improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove passwords, tokens and personal data. [Report vulnerabilities privately](https://github.com/ibrahim-ih/random-pwd-gen/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Use case"
+      description: "What task is difficult today?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Proposed behavior"
+      description: "Show a small example and explain the desired result."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives and compatibility"
+      description: "Describe workarounds, trade-offs or migration needs."
+    validations:
+      required: false

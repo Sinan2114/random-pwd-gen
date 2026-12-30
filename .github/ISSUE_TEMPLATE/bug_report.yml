@@ -1,0 +1,36 @@
+name: Bug report
+description: Report unexpected behavior with a minimal example.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Remove passwords, tokens and personal data. [Report vulnerabilities privately](https://github.com/ibrahim-ih/random-pwd-gen/security/advisories/new).
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Package version and environment"
+      description: "Include Node.js or browser version and operating system."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      description: "Use synthetic input and the smallest possible example."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected result"
+      description: "What should happen?"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual result"
+      description: "Include a sanitized error or symptom."
+    validations:
+      required: true

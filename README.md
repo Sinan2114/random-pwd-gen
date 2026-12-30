@@ -10,7 +10,7 @@
 
 Generate passwords, passphrases and PINs in Node.js or a browser. Use one policy to create passwords and validate user input. The library uses Web Crypto and has no runtime dependencies.
 
-**[Quick start](#quick-start) · [Interactive demo](#interactive-demo) · [Policies](#policies) · [CLI](#cli-and-phrases) · [API](#api-reference) · [Development](#development)**
+**[Quick start](#quick-start) · [Interactive demo](#interactive-demo) · [Policies](#policies) · [CLI](#cli-and-phrases) · [API](#api-reference) · [Contributors](#contributors) · [Development](#development)**
 
 ## Interactive demo
 
@@ -154,6 +154,14 @@ The CLI writes one value per line. Use decimal integers. The browser playground 
 ## Security and privacy
 
 No analytics, remote scripts or password storage are used by the demo. Avoid logging secrets. Clipboard history may retain copied values. Constrained outputs are not necessarily uniform across all compliant strings. Entropy is reported only when supported by the sampling model. A one-character alphabet has zero entropy. See [security reporting](SECURITY.md).
+
+## Contributors
+
+New here? Start with [a good first issue](https://github.com/ibrahim-ih/random-pwd-gen/labels/good%20first%20issue), such as [adding CLI examples](https://github.com/ibrahim-ih/random-pwd-gen/issues/7). For larger tasks, see [help wanted](https://github.com/ibrahim-ih/random-pwd-gen/labels/help%20wanted) and the [public roadmap](ROADMAP.md).
+
+Read the [contribution guide](CONTRIBUTING.md), fork the project and open your pull request against **develop**. Documentation, tests, translations and accessibility improvements are welcome. Thank you to [everyone who has contributed](https://github.com/ibrahim-ih/random-pwd-gen/graphs/contributors).
+
+[Discussions](https://github.com/ibrahim-ih/random-pwd-gen/discussions) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Governance](GOVERNANCE.md) · [Report a vulnerability privately](SECURITY.md)
 
 ## Development
 
